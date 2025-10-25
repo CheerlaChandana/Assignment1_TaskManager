@@ -2,30 +2,24 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
 
-// 1. Define the Type to match the C# Model
 interface TaskItem {
-  id: string; // C# Guid becomes a string in JSON
+  id: string; 
   description: string;
   isCompleted: boolean;
 }
 
-// 2. Set the base URL for your API
-// !!! CHANGE THIS PORT to match your C# API's port from Part 1
 const API_URL = 'http://localhost:5035/api/tasks'; 
 
 function App() {
-  // 3. Use React Hooks for state management [cite: 36]
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [description, setDescription] = useState('');
 
-  // 4. Load all tasks from the API on startup
   useEffect(() => {
     fetchTasks();
   }, []);
 
   const fetchTasks = async () => {
     try {
-      // GET /api/tasks
       const response = await axios.get(API_URL);
       setTasks(response.data);
     } catch (error) {
@@ -33,25 +27,21 @@ function App() {
     }
   };
 
-  // 5. Handle adding a new task [cite: 32]
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) return;
 
     try {
-      // POST /api/tasks
       const response = await axios.post(API_URL, { description });
-      setTasks([...tasks, response.data]); // Add new task to state
-      setDescription(''); // Clear input
+      setTasks([...tasks, response.data]);
+      setDescription('');
     } catch (error) {
       console.error('Error adding task:', error);
     }
   };
 
-  // 6. Handle toggling a task's status [cite: 33]
   const handleToggleTask = async (id: string) => {
     try {
-      // PUT /api/tasks/{id}
       const response = await axios.put(`${API_URL}/${id}`);
       setTasks(tasks.map(task => 
         task.id === id ? response.data : task
@@ -61,10 +51,8 @@ function App() {
     }
   };
 
-  // 7. Handle deleting a task [cite: 34]
   const handleDeleteTask = async (id: string) => {
     try {
-      // DELETE /api/tasks/{id}
       await axios.delete(`${API_URL}/${id}`);
       setTasks(tasks.filter(task => task.id !== id));
     } catch (error) {
@@ -86,7 +74,6 @@ function App() {
         <button type="submit">Add Task</button>
       </form>
 
-      {/* List of all tasks [cite: 30] */}
       <ul className="task-list">
         {tasks.map(task => (
           <li key={task.id} className={task.isCompleted ? 'completed' : ''}>

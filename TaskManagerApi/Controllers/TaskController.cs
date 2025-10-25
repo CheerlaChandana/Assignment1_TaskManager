@@ -1,31 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
-using TaskManagerApi.Models; // Use your model's namespace
+using TaskManagerApi.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System;
 
-[ApiController] // C# Annotation
-[Route("api/tasks")] // C# Annotation: This is the base URL
+[ApiController]
+[Route("api/tasks")]
 public class TasksController : ControllerBase
 {
-    // Use a static list for in-memory storage
     private static List<TaskItem> _tasks = new List<TaskItem>();
 
-    // A simple class to handle the POST request body
     public class AddTaskRequest
     {
         public string Description { get; set; }
     }
 
-    // GET: /api/tasks
-    [HttpGet] // C# Annotation
+    [HttpGet]
     public IActionResult GetTasks()
     {
         return Ok(_tasks);
     }
 
-    // POST: /api/tasks
-    [HttpPost] // C# Annotation
+    [HttpPost]
     public IActionResult AddTask([FromBody] AddTaskRequest request)
     {
         if (request == null || string.IsNullOrEmpty(request.Description))
@@ -44,8 +40,7 @@ public class TasksController : ControllerBase
         return CreatedAtAction(nameof(GetTasks), new { id = newTask.Id }, newTask);
     }
 
-    // PUT: /api/tasks/{id}
-    [HttpPut("{id}")] // C# Annotation
+    [HttpPut("{id}")]
     public IActionResult UpdateTask(Guid id)
     {
         var task = _tasks.FirstOrDefault(t => t.Id == id);
@@ -54,12 +49,11 @@ public class TasksController : ControllerBase
             return NotFound();
         }
 
-        task.IsCompleted = !task.IsCompleted; // Toggles the status
+        task.IsCompleted = !task.IsCompleted;
         return Ok(task);
     }
 
-    // DELETE: /api/tasks/{id}
-    [HttpDelete("{id}")] // C# Annotation
+    [HttpDelete("{id}")]
     public IActionResult DeleteTask(Guid id)
     {
         var task = _tasks.FirstOrDefault(t => t.Id == id);
@@ -69,6 +63,6 @@ public class TasksController : ControllerBase
         }
 
         _tasks.Remove(task);
-        return NoContent(); // 204 Success, no content
+        return NoContent();
     }
 }
